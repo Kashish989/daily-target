@@ -1,0 +1,493 @@
+<html>
+<head>
+    <title>TaskFlow - To Do App</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f5fb;
+            color: #25243a;
+            padding: 30px;
+            transition: 0.3s;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: #6554d9;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 7px;
+            padding: 10px 15px;
+        }
+
+        .theme {
+            background: #25243a;
+            color: white;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #ddd;
+        }
+
+        .card h2 {
+            color: #6554d9;
+            margin-top: 10px;
+        }
+
+        .progress-box {
+            margin-bottom: 25px;
+        }
+
+        .progress {
+            height: 12px;
+            background: #ddd;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #6554d9;
+            transition: 0.3s;
+        }
+
+        .form-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            margin: 5px;
+        }
+
+        #taskInput {
+            width: 45%;
+        }
+
+        .add-btn {
+            background: #6554d9;
+            color: white;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .filters button {
+            background: white;
+            color: #6554d9;
+        }
+
+        .filters button.active {
+            background: #6554d9;
+            color: white;
+        }
+
+        .task {
+            background: white;
+            padding: 17px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .task-info {
+            flex: 1;
+        }
+
+        .task-info h3 {
+            margin-bottom: 8px;
+        }
+
+        .task-info small {
+            color: #777;
+        }
+
+        .completed h3 {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .high { color: red; }
+        .medium { color: orange; }
+        .low { color: green; }
+
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .done {
+            background: #d9f8e5;
+        }
+
+        .edit {
+            background: #e6e0ff;
+        }
+
+        .delete {
+            background: #ffe0e0;
+        }
+
+        .dark {
+            background: #171725;
+            color: white;
+        }
+
+        .dark .card,
+        .dark .form-box,
+        .dark .task,
+        .dark .filters button {
+            background: #29293d;
+            color: white;
+        }
+
+        .dark input,
+        .dark select {
+            background: #29293d;
+            color: white;
+            border-color: #555;
+        }
+
+        @media(max-width: 650px) {
+            body { padding: 15px; }
+            .dashboard { grid-template-columns: 1fr; }
+            #taskInput { width: 100%; }
+            .task { flex-wrap: wrap; }
+            .actions { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div>
+            <h1>TaskFlow ✨</h1>
+            <p>Organize your day, achieve your goals.</p>
+        </div>
+
+        <button class="theme" onclick="toggleTheme()">
+            🌙 Theme
+        </button>
+    </header>
+
+    <div class="dashboard">
+
+        <div class="card">
+            <p>Total Tasks</p>
+            <h2 id="total">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Completed</p>
+            <h2 id="completed">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Pending</p>
+            <h2 id="pending">0</h2>
+        </div>
+
+    </div>
+
+    <div class="card progress-box">
+        <h3>Overall Progress</h3>
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <p id="progressText">0% Completed</p>
+    </div>
+
+    <br>
+
+    <div class="form-box">
+        <h3 id="formTitle">Add New Task</h3>
+
+        <input type="text" id="taskInput"
+               placeholder="Enter your task">
+
+        <select id="category">
+            <option value="Study">Study</option>
+            <option value="Work">Work</option>
+            <option value="Personal">Personal</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <select id="priority">
+            <option value="High">High Priority</option>
+            <option value="Medium" selected>Medium Priority</option>
+            <option value="Low">Low Priority</option>
+        </select>
+
+        <input type="date" id="dueDate">
+
+        <button class="add-btn" onclick="saveTask()"
+                id="saveButton">+ Add Task</button>
+    </div>
+
+    <input type="text" id="search"
+           placeholder="🔍 Search tasks..."
+           oninput="displayTasks()"
+           style="width:100%; margin:0 0 20px;">
+
+    <div class="filters">
+        <button class="active" onclick="setFilter('All',this)">All</button>
+        <button onclick="setFilter('Pending',this)">Pending</button>
+        <button onclick="setFilter('Completed',this)">Completed</button>
+        <button onclick="setFilter('Overdue',this)">Overdue</button>
+    </div>
+
+    <div id="taskList"></div>
+
+</div>
+
+<script>
+
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+    let filter = "All";
+    let editId = null;
+
+    function saveData() {
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function saveTask() {
+
+        let name = document.getElementById("taskInput").value.trim();
+        let category = document.getElementById("category").value;
+        let priority = document.getElementById("priority").value;
+        let date = document.getElementById("dueDate").value;
+
+        if (name === "") {
+            alert("Please enter a task!");
+            return;
+        }
+
+        if (editId !== null) {
+            let task = tasks.find(t => t.id === editId);
+            task.name = name;
+            task.category = category;
+            task.priority = priority;
+            task.date = date;
+            editId = null;
+            document.getElementById("formTitle").innerText = "Add New Task";
+            document.getElementById("saveButton").innerText = "+ Add Task";
+        } else {
+            tasks.push({
+                id: Date.now(),
+                name: name,
+                category: category,
+                priority: priority,
+                date: date,
+                completed: false
+            });
+        }
+
+        saveData();
+        clearForm();
+        displayTasks();
+    }
+
+    function clearForm() {
+        document.getElementById("taskInput").value = "";
+        document.getElementById("dueDate").value = "";
+        document.getElementById("category").value = "Study";
+        document.getElementById("priority").value = "Medium";
+    }
+
+    function completeTask(id) {
+        let task = tasks.find(t => t.id === id);
+        task.completed = !task.completed;
+        saveData();
+        displayTasks();
+    }
+
+    function deleteTask(id) {
+        if (confirm("Are you sure you want to delete this task?")) {
+            tasks = tasks.filter(t => t.id !== id);
+            saveData();
+            displayTasks();
+        }
+    }
+
+    function editTask(id) {
+        let task = tasks.find(t => t.id === id);
+
+        document.getElementById("taskInput").value = task.name;
+        document.getElementById("category").value = task.category;
+        document.getElementById("priority").value = task.priority;
+        document.getElementById("dueDate").value = task.date;
+
+        editId = id;
+        document.getElementById("formTitle").innerText = "Edit Task";
+        document.getElementById("saveButton").innerText = "Update Task";
+
+        window.scrollTo({top: 0, behavior: "smooth"});
+    }
+
+    function setFilter(value, btn) {
+        filter = value;
+
+        document.querySelectorAll(".filters button")
+            .forEach(b => b.classList.remove("active"));
+
+        btn.classList.add("active");
+        displayTasks();
+    }
+
+    function displayTasks() {
+
+        let list = document.getElementById("taskList");
+        list.innerHTML = "";
+
+        let search = document.getElementById("search")
+            .value.toLowerCase();
+
+        let today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        let filtered = tasks.filter(task => {
+
+            let matchesSearch = task.name.toLowerCase().includes(search);
+
+            let isOverdue = task.date &&
+                new Date(task.date + "T00:00:00") < today &&
+                !task.completed;
+
+            let matchesFilter =
+                filter === "All" ||
+                (filter === "Pending" && !task.completed) ||
+                (filter === "Completed" && task.completed) ||
+                (filter === "Overdue" && isOverdue);
+
+            return matchesSearch && matchesFilter;
+        });
+
+        filtered.forEach(task => {
+
+            let div = document.createElement("div");
+            div.className = "task" + (task.completed ? " completed" : "");
+
+            let info = document.createElement("div");
+            info.className = "task-info";
+
+            let heading = document.createElement("h3");
+            heading.textContent = task.name;
+
+            let details = document.createElement("small");
+            details.textContent =
+                task.category + " | " + task.priority +
+                " Priority | Due: " + (task.date || "Not set");
+
+            let priority = document.createElement("span");
+            priority.className = task.priority.toLowerCase();
+            priority.textContent = "  ● " + task.priority;
+
+            let actions = document.createElement("div");
+            actions.className = "actions";
+
+            let done = document.createElement("button");
+            done.className = "done";
+            done.textContent = task.completed ? "Undo" : "✓ Done";
+            done.onclick = () => completeTask(task.id);
+
+            let edit = document.createElement("button");
+            edit.className = "edit";
+            edit.textContent = "Edit";
+            edit.onclick = () => editTask(task.id);
+
+            let del = document.createElement("button");
+            del.className = "delete";
+            del.textContent = "Delete";
+            del.onclick = () => deleteTask(task.id);
+
+            info.append(heading, details, document.createElement("br"), priority);
+            actions.append(done, edit, del);
+            div.append(info, actions);
+
+            list.appendChild(div);
+        });
+
+        if (filtered.length === 0) {
+            list.textContent = "No tasks found. Add a new task!";
+        }
+
+        updateDashboard();
+    }
+
+    function updateDashboard() {
+
+        let total = tasks.length;
+        let completed = tasks.filter(t => t.completed).length;
+        let pending = total - completed;
+
+        document.getElementById("total").innerText = total;
+        document.getElementById("completed").innerText = completed;
+        document.getElementById("pending").innerText = pending;
+
+        let percent = total === 0 ? 0 :
+            Math.round((completed / total) * 100);
+
+        document.getElementById("progressBar").style.width =
+            percent + "%";
+
+        document.getElementById("progressText").innerText =
+            percent + "% Completed";
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle("dark");
+    }
+
+    displayTasks();
+
+</script>
+
+</body>
+</html>
